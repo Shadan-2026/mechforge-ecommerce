@@ -1,0 +1,131 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}MechForge — Custom PC Components &amp; Build-Your-Own Storefront{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="{% static 'store/js/tailwind-config.js' %}"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;family=Rubik:wght@400;500&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'store/css/mechforge.css' %}">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col">
+
+    {% block header %}
+    <!-- Shared Top App Shell -->
+    <header class="sticky top-0 z-40 bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-page-margin h-16 flex items-center justify-between gap-6">
+        <div class="flex items-center gap-8">
+          <a href="{% url 'store' %}" class="flex items-center gap-2.5 text-light-on-surface">
+            <span class="w-8 h-8 rounded bg-light-primary text-light-on-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]">memory</span>
+            </span>
+            <span class="font-headline text-title-lg tracking-tight" data-design-text-token="title-lg">MechForge</span>
+          </a>
+
+          <nav aria-label="Primary navigation" class="hidden lg:flex items-center gap-6">
+            <a href="{% url 'store' %}" class="font-label text-label-lg py-5 transition-colors duration-state-change {% if active_nav == 'builds' %}text-light-primary border-b-2 border-light-primary{% else %}text-light-on-surface-variant hover:text-light-on-surface{% endif %}" data-design-text-token="label-lg">Builds</a>
+            <a href="{% url 'catalog' %}" class="font-label text-label-lg py-5 transition-colors duration-state-change {% if active_nav == 'components' %}text-light-primary border-b-2 border-light-primary{% else %}text-light-on-surface-variant hover:text-light-on-surface{% endif %}" data-design-text-token="label-lg">Components</a>
+            <a href="{% url 'catalog' %}?cat=keyboard" class="font-label text-label-lg py-5 transition-colors duration-state-change {% if active_nav == 'peripherals' %}text-light-primary border-b-2 border-light-primary{% else %}text-light-on-surface-variant hover:text-light-on-surface{% endif %}" data-design-text-token="label-lg">Peripherals</a>
+            <a href="{% url 'compatibility' %}" class="font-label text-label-lg py-5 transition-colors duration-state-change {% if active_nav == 'compatibility' %}text-light-primary border-b-2 border-light-primary{% else %}text-light-on-surface-variant hover:text-light-on-surface{% endif %}" data-design-text-token="label-lg">Compatibility</a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-4">
+          {% block header_search %}
+          <form action="{% url 'catalog' %}" method="get" class="hidden md:flex items-center relative w-72">
+            <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+            <input type="search" name="q" value="{{ initial_q|default:'' }}" placeholder="Search X870E, DDR5, Wi-Fi 7..." aria-label="Search components" class="w-full rounded border border-light-outline-variant bg-light-surface pl-9 pr-3 py-1.5 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+          </form>
+          {% endblock %}
+
+          <a href="{% url 'cart_view' %}" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center gap-2 px-4 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">shopping_bag</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Build Cart (<span id="header-cart-count">{{ cart_count|default:0 }}</span>)</span>
+            <span class="font-mono text-mono-sm tabular-nums opacity-90" id="header-cart-total" data-design-text-token="mono-sm">${{ cart_total|default:0|floatformat:0 }}</span>
+          </a>
+        </div>
+      </div>
+    </header>
+    {% endblock %}
+
+    {% block content %}{% endblock %}
+
+  <!-- Toast feedback -->
+  <form id="csrf-holder" class="hidden">{% csrf_token %}</form>
+  <div id="build-toast" class="hidden fixed bottom-6 right-6 z-50 bg-light-inverse-surface text-light-inverse-on-surface px-4 py-3 rounded flex items-center gap-3 border border-light-outline">
+      <span class="material-symbols-outlined text-[18px] text-success" aria-hidden="true">check_circle</span>
+      <span id="build-toast-msg" class="font-label text-label-md" data-design-text-token="label-md">Added to build</span>
+    </div>
+
+    {% block footer %}
+    <!-- Shared Footer -->
+    <footer class="border-t border-light-outline-variant bg-light-surface-container-lowest">
+      <div class="max-w-7xl mx-auto px-page-margin py-8 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">MechForge Hardware</span>
+          <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">ISO-9001 Bench Tested · 3-Year Warranty</span>
+        </div>
+        <div class="flex items-center gap-6 font-body text-body-sm text-light-on-surface-variant">
+          <a href="{% url 'catalog' %}" class="hover:text-light-on-surface">Catalog Matrix</a>
+          <a href="{% url 'compatibility' %}" class="hover:text-light-on-surface">QVL Guide</a>
+          <a href="{% url 'cart_view' %}" class="hover:text-light-on-surface">Checkout</a>
+        </div>
+      </div>
+    </footer>
+    {% endblock %}
+  </div>
+
+  <script>
+    function getCsrfToken() {
+      const input = document.querySelector('#csrf-holder input[name="csrfmiddlewaretoken"]');
+      if (input && input.value) return input.value;
+      const match = document.cookie.match(new RegExp('(^| )csrftoken=([^;]+)'));
+      return match ? decodeURIComponent(match[2]) : '';
+    }
+
+    function showBuildToast(message) {
+      const toast = document.getElementById('build-toast');
+      const msgEl = document.getElementById('build-toast-msg');
+      if (!toast || !msgEl) return;
+      msgEl.textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2400);
+    }
+
+    function updateHeaderCart(count, total) {
+      const countEl = document.getElementById('header-cart-count');
+      const totalEl = document.getElementById('header-cart-total');
+      if (countEl) countEl.textContent = count;
+      if (totalEl) totalEl.textContent = '$' + Math.round(total).toLocaleString();
+    }
+
+    async function addToBuild(url, qty = 1, label = '') {
+      const formData = new FormData();
+      formData.append('quantity', qty);
+
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'X-CSRFToken': getCsrfToken(),
+            'X-Requested-With': 'fetch',
+          },
+          body: formData,
+        });
+        if (!res.ok) throw new Error('Request failed');
+        const data = await res.json();
+        updateHeaderCart(data.cart_count, data.cart_total);
+        showBuildToast((label || data.product_name) + ' added to Build Cart');
+      } catch (err) {
+        showBuildToast('Could not update Build Cart');
+      }
+    }
+  </script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>
