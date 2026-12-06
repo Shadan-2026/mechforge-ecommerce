@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MechForge — Product Detail</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;family=Rubik:wght@400;500&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/mechforge.css">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Shared Top App Shell -->
+    <header class="sticky top-0 z-40 bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-page-margin h-16 flex items-center justify-between gap-6">
+        <div class="flex items-center gap-8">
+          <a href="index.html" class="flex items-center gap-2.5 text-light-on-surface">
+            <span class="w-8 h-8 rounded bg-light-primary text-light-on-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]">memory</span>
+            </span>
+            <span class="font-headline text-title-lg tracking-tight" data-design-text-token="title-lg">MechForge</span>
+          </a>
+
+          <nav aria-label="Primary navigation" class="hidden lg:flex items-center gap-6">
+            <a href="index.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface py-5 transition-colors duration-state-change" data-design-text-token="label-lg">Builds</a>
+            <a href="catalog.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface py-5 transition-colors duration-state-change" data-design-text-token="label-lg">Components</a>
+            <a href="catalog.html?cat=keyboard" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface py-5 transition-colors duration-state-change" data-design-text-token="label-lg">Peripherals</a>
+            <a href="product.html?id=x870e-carbon-pro" class="font-label text-label-lg text-light-primary border-b-2 border-light-primary py-5" data-design-text-token="label-lg">Compatibility</a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <form action="catalog.html" method="get" class="hidden md:flex items-center relative w-72">
+            <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+            <input type="search" name="q" placeholder="Search X870E, DDR5, Wi-Fi 7..." aria-label="Search components" class="w-full rounded border border-light-outline-variant bg-light-surface pl-9 pr-3 py-1.5 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+          </form>
+
+          <a href="cart.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center gap-2 px-4 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">shopping_bag</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Build Cart (<span id="header-cart-count">3</span>)</span>
+            <span class="font-mono text-mono-sm tabular-nums opacity-90" id="header-cart-total" data-design-text-token="mono-sm">$797</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-page-margin py-8">
+      <!-- Breadcrumb -->
+      <nav aria-label="Breadcrumb" class="flex items-center gap-2 font-mono text-mono-sm text-light-on-surface-variant mb-6">
+        <a href="index.html" class="hover:text-light-primary">MechForge</a>
+        <span>/</span>
+        <a id="crumb-cat-link" href="catalog.html" class="hover:text-light-primary">Motherboards</a>
+        <span>/</span>
+        <span id="crumb-title" class="text-light-on-surface">X870E Carbon Pro ATX</span>
+      </nav>
+
+      <!-- 2-Column Product Showcase -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 pb-10 border-b border-light-outline-variant">
+        <!-- Left: Gallery -->
+        <div class="lg:col-span-7 flex flex-col gap-4">
+          <div class="rounded border border-light-outline-variant bg-light-surface-container-lowest overflow-hidden">
+            <img id="main-product-img" src="images/prod_motherboard.jpg" alt="Product preview" class="w-full h-96 object-cover">
+          </div>
+          <div id="gallery-thumbs" class="grid grid-cols-3 gap-3"></div>
+        </div>
+
+        <!-- Right: Configuration & Purchase -->
+        <div class="lg:col-span-5 flex flex-col gap-5">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-mono-sm text-light-primary" id="sku-readout">SKU: MF-X870E-PRO-01</span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">verified</span>
+              <span>In Stock · Ships Today</span>
+            </span>
+          </div>
+
+          <h1 id="product-title" class="font-display text-display-md text-light-on-surface" data-design-text-token="display-md">X870E Carbon Pro ATX</h1>
+
+          <div class="flex items-baseline gap-3">
+            <span id="price-display" class="font-mono text-headline-lg text-light-on-surface tabular-nums">$389.00</span>
+            <span id="product-subtitle" class="font-body text-body-sm text-light-on-surface-variant">Includes 3-year advance replacement</span>
+          </div>
+
+          <p id="product-desc" class="font-body text-body-md text-light-on-surface-variant text-pretty"></p>
+
+          <!-- Edition / Bundle Selector -->
+          <div class="flex flex-col gap-2">
+            <span class="font-label text-label-md text-light-on-surface">Select configuration:</span>
+            <div id="edition-buttons" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          </div>
+
+          <!-- Quantity + Add to Build -->
+          <div class="flex items-center gap-3 pt-2">
+            <div class="inline-flex items-center border border-light-outline-variant rounded bg-light-surface-container-lowest">
+              <button type="button" onclick="stepQty(-1)" aria-label="Decrease quantity" class="w-10 h-11 flex items-center justify-center hover:text-light-primary font-label text-label-lg">-</button>
+              <span id="qty-val" class="w-10 text-center font-mono text-mono-md tabular-nums">1</span>
+              <button type="button" onclick="stepQty(1)" aria-label="Increase quantity" class="w-10 h-11 flex items-center justify-center hover:text-light-primary font-label text-label-lg">+</button>
+            </div>
+
+            <button type="button" onclick="addDetailToBuild()" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="flex-1 h-11 inline-flex items-center justify-center gap-2 px-6 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_shopping_cart</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Add to build</span>
+            </button>
+          </div>
+
+          <a href="cart.html" class="inline-flex items-center justify-center gap-2 py-2.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary font-label text-label-md">
+            <span>Proceed to Cart &amp; Checkout</span>
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Tabbed Technical Specifications & QVL -->
+      <section class="py-8">
+        <div role="tablist" aria-label="Product specification tabs" class="flex items-center gap-6 border-b border-light-outline-variant">
+          <button role="tab" aria-selected="true" onclick="switchDetailTab('specs', this)" class="detail-tab pb-3 border-b-2 border-light-primary text-light-primary font-label text-label-lg">Specifications</button>
+          <button role="tab" aria-selected="false" onclick="switchDetailTab('qvl', this)" class="detail-tab pb-3 border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-label text-label-lg">Compatibility QVL</button>
+        </div>
+
+        <div id="panel-specs" class="pt-6 grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+        <div id="panel-qvl" class="hidden pt-6">
+          <div class="p-5 rounded border border-light-outline-variant bg-light-surface-container-lowest flex flex-col gap-3">
+            <h2 class="font-title text-title-lg text-light-on-surface">Verified MechForge QVL Pairings</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant">Bench-tested across MechForge reference platforms with zero boot-training or bus-timing issues:</p>
+            <div id="qvl-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3 font-mono text-mono-sm"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Toast feedback -->
+    <div id="build-toast" class="hidden fixed bottom-6 right-6 z-50 bg-light-inverse-surface text-light-inverse-on-surface px-4 py-3 rounded flex items-center gap-3 border border-light-outline">
+      <span class="material-symbols-outlined text-[18px] text-success" aria-hidden="true">check_circle</span>
+      <span id="build-toast-msg" class="font-label text-label-md" data-design-text-token="label-md">Added to build</span>
+    </div>
+
+    <!-- Shared Footer -->
+    <footer class="border-t border-light-outline-variant bg-light-surface-container-lowest">
+      <div class="max-w-7xl mx-auto px-page-margin py-8 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="font-headline text-title-md text-light-on-surface">MechForge Hardware</span>
+          <span class="font-mono text-mono-sm text-light-on-surface-variant">ISO-9001 Bench Tested · 3-Year Warranty</span>
+        </div>
+        <div class="flex items-center gap-6 font-body text-body-sm text-light-on-surface-variant">
+          <a href="index.html" class="hover:text-light-on-surface">Storefront</a>
+          <a href="catalog.html" class="hover:text-light-on-surface">Catalog Matrix</a>
+          <a href="cart.html" class="hover:text-light-on-surface">Checkout</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="js/store.js"></script>
+  <script>
+    let currentProduct = window.MECHFORGE_PRODUCTS[0];
+    let unitPrice = currentProduct.price;
+    let activeSku = currentProduct.sku;
+    let activeEditionLabel = '';
+    let qty = 1;
+
+    function initDetail() {
+      const params = new URLSearchParams(window.location.search);
+      const pid = params.get('id');
+      currentProduct = window.MECHFORGE_PRODUCTS.find(p => p.id === pid) || window.MECHFORGE_PRODUCTS[0];
+      unitPrice = currentProduct.price;
+      activeSku = currentProduct.sku;
+      activeEditionLabel = currentProduct.editions[0] ? currentProduct.editions[0].label : '';
+
+      document.title = `MechForge — ${currentProduct.name} Product Detail`;
+      document.getElementById('crumb-cat-link').textContent = currentProduct.categoryLabel;
+      document.getElementById('crumb-cat-link').href = `catalog.html?cat=${currentProduct.category}`;
+      document.getElementById('crumb-title').textContent = currentProduct.name;
+      document.getElementById('sku-readout').textContent = `SKU: ${currentProduct.sku}`;
+      document.getElementById('product-title').textContent = currentProduct.name;
+      document.getElementById('price-display').textContent = `$${currentProduct.price.toFixed(2)}`;
+      document.getElementById('product-subtitle').textContent = currentProduct.subtitle;
+      document.getElementById('product-desc').textContent = currentProduct.longDescription;
+      document.getElementById('main-product-img').src = currentProduct.image;
+      document.getElementById('main-product-img').alt = currentProduct.name;
+
+      document.getElementById('gallery-thumbs').innerHTML = currentProduct.gallery.map((g, idx) => `
+        <button type="button" onclick="swapGallery('${g.src}', this)" class="thumb-btn rounded ${idx === 0 ? 'border-2 border-light-primary' : 'border border-light-outline-variant hover:border-light-primary'} bg-light-surface-container-lowest overflow-hidden">
+          <img src="${g.src}" alt="${g.alt}" class="w-full h-24 object-cover">
+        </button>
+      `).join('');
+
+      document.getElementById('edition-buttons').innerHTML = currentProduct.editions.map((ed, idx) => `
+        <button type="button" onclick="selectEdition('${ed.label}', ${ed.price}, '${ed.sku}', this)" class="ed-btn text-left p-3 rounded ${idx === 0 ? 'border-2 border-light-primary bg-light-surface-container-low' : 'border border-light-outline-variant bg-light-surface-container-lowest hover:border-light-primary'}">
+          <span class="block font-title text-title-md text-light-on-surface">${ed.label}</span>
+          <span class="font-mono text-mono-sm text-light-on-surface-variant">${ed.note}</span>
+        </button>
+      `).join('');
+
+      document.getElementById('panel-specs').innerHTML = currentProduct.specs.map(s => `
+        <div class="p-4 rounded border border-light-outline-variant bg-light-surface-container-lowest flex justify-between gap-4">
+          <span class="font-body text-body-md text-light-on-surface-variant">${s.label}</span>
+          <span class="font-mono text-mono-md text-light-on-surface text-right">${s.value}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('qvl-grid').innerHTML = currentProduct.qvl.map(q => `
+        <div class="p-3 rounded bg-light-surface-container-low border border-light-outline-variant">${q}</div>
+      `).join('');
+    }
+
+    function swapGallery(src, btn) {
+      document.getElementById('main-product-img').src = src;
+      document.querySelectorAll('.thumb-btn').forEach(el => {
+        el.className = 'thumb-btn rounded border border-light-outline-variant bg-light-surface-container-lowest overflow-hidden hover:border-light-primary';
+      });
+      btn.className = 'thumb-btn rounded border-2 border-light-primary bg-light-surface-container-lowest overflow-hidden';
+    }
+
+    function selectEdition(label, price, sku, btn) {
+      unitPrice = price;
+      activeSku = sku;
+      activeEditionLabel = label;
+      document.getElementById('price-display').textContent = '$' + price.toFixed(2);
+      document.getElementById('sku-readout').textContent = 'SKU: ' + sku;
+      document.querySelectorAll('.ed-btn').forEach(el => {
+        el.className = 'ed-btn text-left p-3 rounded border border-light-outline-variant bg-light-surface-container-lowest hover:border-light-primary';
+      });
+      btn.className = 'ed-btn text-left p-3 rounded border-2 border-light-primary bg-light-surface-container-low';
+    }
+
+    function stepQty(delta) {
+      qty = Math.max(1, qty + delta);
+      document.getElementById('qty-val').textContent = qty;
+    }
+
+    function addDetailToBuild() {
+      const displayName = activeEditionLabel && activeEditionLabel !== 'Board Only'
+        ? `${currentProduct.name} (${activeEditionLabel})`
+        : currentProduct.name;
+      window.MechForgeCart.addItem({
+        id: currentProduct.id,
+        sku: activeSku,
+        name: displayName,
+        subtitle: currentProduct.catalogBadge,
+        price: unitPrice,
+        image: currentProduct.image
+      }, qty);
+    }
+
+    function switchDetailTab(tab, btn) {
+      document.querySelectorAll('.detail-tab').forEach(el => {
+        el.setAttribute('aria-selected', 'false');
+        el.className = 'detail-tab pb-3 border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-label text-label-lg';
+      });
+      btn.setAttribute('aria-selected', 'true');
+      btn.className = 'detail-tab pb-3 border-b-2 border-light-primary text-light-primary font-label text-label-lg';
+
+      document.getElementById('panel-specs').classList.toggle('hidden', tab !== 'specs');
+      document.getElementById('panel-qvl').classList.toggle('hidden', tab !== 'qvl');
+    }
+
+    document.addEventListener('DOMContentLoaded', initDetail);
+  </script>
+</body>
+</html>

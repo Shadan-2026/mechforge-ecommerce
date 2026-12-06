@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MechForge — Build Cart &amp; Checkout</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;family=Rubik:wght@400;500&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/mechforge.css">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Focused Task Flow Header -->
+    <header class="bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-page-margin h-16 flex items-center justify-between gap-6">
+        <a href="catalog.html" class="inline-flex items-center gap-2 font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+          <span>Back to catalog</span>
+        </a>
+
+        <div class="flex items-center gap-2.5">
+          <span class="w-7 h-7 rounded bg-light-primary text-light-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]">memory</span>
+          </span>
+          <span class="font-headline text-title-md text-light-on-surface">MechForge Secure Checkout</span>
+        </div>
+
+        <div class="hidden sm:flex items-center gap-2 font-mono text-mono-sm text-on-success-container bg-success-container px-3 py-1 rounded-full">
+          <span class="material-symbols-outlined text-[14px]" aria-hidden="true">verified</span>
+          <span>100% Build Compatible</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-page-margin py-8">
+      <div id="checkout-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+        <!-- Left Column: Build Items + Shipping & Payment -->
+        <div class="lg:col-span-7 flex flex-col gap-6">
+          <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded p-6">
+            <div class="flex items-center justify-between pb-4 border-b border-light-outline-variant">
+              <h1 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Your PC Build Cart</h1>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant" id="cart-item-count">0 items</span>
+            </div>
+
+            <div class="divide-y divide-light-outline-variant" id="cart-items-list"></div>
+          </section>
+
+          <!-- Shipping & Payment Form -->
+          <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded p-6 flex flex-col gap-5">
+            <h2 class="font-headline text-headline-md text-light-on-surface">Shipping &amp; Payment</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+                <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Full name</span>
+                <input type="text" value="Alex Mercer" class="w-full rounded border border-light-outline-variant bg-light-surface px-3.5 py-2 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+              </label>
+              <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+                <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Email for tracking</span>
+                <input type="email" value="alex.mercer@studio.io" class="w-full rounded border border-light-outline-variant bg-light-surface px-3.5 py-2 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+              </label>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label class="shipping-option flex items-center justify-between p-3.5 rounded border-2 border-light-primary bg-light-surface-container-low cursor-pointer">
+                <div class="flex items-center gap-2.5">
+                  <input type="radio" name="shipping" value="0" checked onchange="setShipping(0, this)" class="text-light-primary focus:ring-light-primary">
+                  <div>
+                    <span class="block font-label text-label-md text-light-on-surface">Standard Insured</span>
+                    <span class="font-body text-body-sm text-light-on-surface-variant">2–4 business days</span>
+                  </div>
+                </div>
+                <span class="font-mono text-mono-md text-light-on-surface">Free</span>
+              </label>
+
+              <label class="shipping-option flex items-center justify-between p-3.5 rounded border border-light-outline-variant bg-light-surface-container-lowest cursor-pointer hover:border-light-primary">
+                <div class="flex items-center gap-2.5">
+                  <input type="radio" name="shipping" value="18" onchange="setShipping(18, this)" class="text-light-primary focus:ring-light-primary">
+                  <div>
+                    <span class="block font-label text-label-md text-light-on-surface">Next-Day Air</span>
+                    <span class="font-body text-body-sm text-light-on-surface-variant">Guaranteed tomorrow</span>
+                  </div>
+                </div>
+                <span class="font-mono text-mono-md text-light-on-surface tabular-nums">$18.00</span>
+              </label>
+            </div>
+          </section>
+        </div>
+
+        <!-- Right Column: Sticky Order Summary -->
+        <aside class="lg:col-span-5 bg-light-surface-container-lowest border border-light-outline-variant rounded p-6 flex flex-col gap-5 sticky top-8">
+          <h2 class="font-headline text-headline-md text-light-on-surface">Order Summary</h2>
+
+          <div class="flex gap-2">
+            <input id="promo-input" type="text" placeholder="Promo code (try FORGE10)" class="flex-1 rounded border border-light-outline-variant bg-light-surface px-3 py-2 font-mono text-mono-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+            <button type="button" onclick="applyPromo()" class="px-4 py-2 rounded border border-light-outline-variant hover:border-light-primary font-label text-label-md">Apply</button>
+          </div>
+
+          <div class="space-y-2.5 pt-2 border-t border-light-outline-variant font-body text-body-md">
+            <div class="flex justify-between">
+              <span class="text-light-on-surface-variant">Components subtotal</span>
+              <span id="summary-subtotal" class="font-mono text-mono-md tabular-nums">$0.00</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-light-on-surface-variant">Shipping</span>
+              <span id="summary-shipping" class="font-mono text-mono-md tabular-nums">Free</span>
+            </div>
+            <div id="discount-row" class="hidden flex justify-between text-success">
+              <span>Promo (FORGE10)</span>
+              <span id="summary-discount" class="font-mono text-mono-md tabular-nums">-$0.00</span>
+            </div>
+            <div class="flex justify-between pt-3 border-t border-light-outline-variant font-title text-title-lg text-light-on-surface">
+              <span>Total</span>
+              <span id="summary-total" class="font-mono tabular-nums">$0.00</span>
+            </div>
+          </div>
+
+          <button type="button" onclick="completeOrder()" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full py-3 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change font-label text-label-lg">
+            Complete order · <span id="pay-btn-total" class="font-mono tabular-nums">$0.00</span>
+          </button>
+
+          <div id="order-confirmed" class="hidden p-4 rounded bg-success-container text-on-success-container flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span>
+            <div>
+              <span class="block font-label text-label-md">Order #MF-94821 Confirmed</span>
+              <span class="font-body text-body-sm">Bench verification &amp; dispatch tracking sent to your email.</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <section id="empty-cart-panel" class="hidden max-w-xl mx-auto bg-light-surface-container-lowest border border-light-outline-variant rounded p-8 text-center flex flex-col items-center gap-4">
+        <span class="w-12 h-12 rounded-full bg-light-surface-container-low text-light-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-[24px]">shopping_bag</span>
+        </span>
+        <h1 class="font-headline text-headline-md text-light-on-surface">Your PC Build Cart is empty</h1>
+        <p class="font-body text-body-md text-light-on-surface-variant">Browse the Interactive Hardware Matrix to add QVL-verified motherboards, DDR5 kits, and peripherals.</p>
+        <a href="catalog.html" class="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg transition-colors duration-state-change">
+          <span>Explore component tiles</span>
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+        </a>
+      </section>
+    </main>
+
+    <!-- Toast feedback -->
+    <div id="build-toast" class="hidden fixed bottom-6 right-6 z-50 bg-light-inverse-surface text-light-inverse-on-surface px-4 py-3 rounded flex items-center gap-3 border border-light-outline">
+      <span class="material-symbols-outlined text-[18px] text-success" aria-hidden="true">check_circle</span>
+      <span id="build-toast-msg" class="font-label text-label-md" data-design-text-token="label-md">Updated</span>
+    </div>
+  </div>
+
+  <script src="js/store.js"></script>
+  <script>
+    let shippingCost = 0;
+    let promoActive = false;
+
+    function renderCart() {
+      const cart = window.MechForgeCart.loadCart();
+      const list = document.getElementById('cart-items-list');
+      const grid = document.getElementById('checkout-grid');
+      const empty = document.getElementById('empty-cart-panel');
+
+      if (cart.length === 0) {
+        grid.classList.add('hidden');
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      grid.classList.remove('hidden');
+      empty.classList.add('hidden');
+
+      list.innerHTML = cart.map((item, idx) => `
+        <div class="py-4 flex items-center justify-between gap-4 cart-row">
+          <div class="flex items-center gap-4">
+            <img src="${item.image}" alt="${item.name}" class="w-16 h-16 rounded object-cover border border-light-outline-variant">
+            <div>
+              <a href="product.html?id=${item.id}" class="font-title text-title-md text-light-on-surface hover:text-light-primary">${item.name}</a>
+              <span class="block font-mono text-mono-sm text-light-on-surface-variant">${item.subtitle || ''}</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="inline-flex items-center border border-light-outline-variant rounded">
+              <button type="button" onclick="changeQty(${idx}, -1)" aria-label="Decrease quantity" class="w-8 h-8 flex items-center justify-center hover:text-light-primary">-</button>
+              <span class="w-8 text-center font-mono text-mono-sm tabular-nums">${item.qty}</span>
+              <button type="button" onclick="changeQty(${idx}, 1)" aria-label="Increase quantity" class="w-8 h-8 flex items-center justify-center hover:text-light-primary">+</button>
+            </div>
+            <span class="font-mono text-mono-md text-light-on-surface tabular-nums w-20 text-right">$${(item.price * item.qty).toFixed(2)}</span>
+          </div>
+        </div>
+      `).join('');
+
+      recalc(cart);
+    }
+
+    function recalc(cart = window.MechForgeCart.loadCart()) {
+      let subtotal = 0;
+      let count = 0;
+      cart.forEach(item => {
+        subtotal += item.price * item.qty;
+        count += item.qty;
+      });
+      const discount = promoActive ? subtotal * 0.1 : 0;
+      const total = subtotal - discount + shippingCost;
+
+      document.getElementById('cart-item-count').textContent = count + ' item' + (count === 1 ? '' : 's');
+      document.getElementById('summary-subtotal').textContent = '$' + subtotal.toFixed(2);
+      document.getElementById('summary-shipping').textContent = shippingCost === 0 ? 'Free' : '$' + shippingCost.toFixed(2);
+      document.getElementById('discount-row').classList.toggle('hidden', !promoActive);
+      document.getElementById('summary-discount').textContent = '-$' + discount.toFixed(2);
+      document.getElementById('summary-total').textContent = '$' + total.toFixed(2);
+      document.getElementById('pay-btn-total').textContent = '$' + total.toFixed(2);
+    }
+
+    function changeQty(idx, delta) {
+      window.MechForgeCart.updateQty(idx, delta);
+      renderCart();
+    }
+
+    function setShipping(cost, inputEl) {
+      shippingCost = cost;
+      document.querySelectorAll('.shipping-option').forEach(label => {
+        label.className = 'shipping-option flex items-center justify-between p-3.5 rounded border border-light-outline-variant bg-light-surface-container-lowest cursor-pointer hover:border-light-primary';
+      });
+      if (inputEl) {
+        inputEl.closest('.shipping-option').className = 'shipping-option flex items-center justify-between p-3.5 rounded border-2 border-light-primary bg-light-surface-container-low cursor-pointer';
+      }
+      recalc();
+    }
+
+    function applyPromo() {
+      const code = document.getElementById('promo-input').value.trim().toUpperCase();
+      promoActive = (code === 'FORGE10');
+      window.MechForgeCart.showToast(promoActive ? 'Promo FORGE10 applied (10% off)' : 'Invalid promo code (try FORGE10)');
+      recalc();
+    }
+
+    function completeOrder() {
+      document.getElementById('order-confirmed').classList.remove('hidden');
+      window.MechForgeCart.showToast('Order #MF-94821 Confirmed');
+    }
+
+    document.addEventListener('DOMContentLoaded', renderCart);
+  </script>
+</body>
+</html>
