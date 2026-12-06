@@ -1,142 +1,177 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>MechForge | Custom Keyboards</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" defer></script>
-    <style>
-        /* Removed scroll-behavior so our custom JS can control the speed */
-        body { background-color: #ffffff; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
-        .navbar { border-bottom: 1px solid #eaeaea; }
-        
-        .hero-banner {
-            background-image: url('https://images.unsplash.com/photo-1595225476474-87563907a212?q=80&w=1920&auto=format&fit=crop');
-            background-size: cover;
-            background-position: center;
-            height: 450px;
-        }
-        
-        .card { border: none; transition: opacity 0.3s ease; }
-        .card:hover { opacity: 0.75; }
-        
-        .product-img { 
-            background-color: #f4f4f4; 
-            object-fit: cover; 
-            aspect-ratio: 1/1; 
-            width: 100%; 
-            border-radius: 2px; 
-        }
-        
-        .btn-minimal { 
-            background-color: #000; 
-            color: #fff; 
-            border-radius: 2px; 
-            font-weight: 500; 
-            text-transform: uppercase; 
-            font-size: 0.85rem; 
-            letter-spacing: 1px; 
-        }
-        .btn-minimal:hover { background-color: #333; color: #fff; }
-    </style>
-</head>
-<body>
+{% extends 'store/base.html' %}
+{% load static %}
 
-    <nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top py-3">
-        <div class="container">
-            <a class="navbar-brand fw-bold fs-4 tracking-wide" href="/">MECHFORGE</a>
-            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
+{% block title %}MechForge — Custom PC Components &amp; Build-Your-Own Storefront{% endblock %}
+
+{% block content %}
+<main class="flex-1">
+  <!-- Editorial Showcase Hero -->
+  <section class="border-b border-light-outline-variant bg-light-surface-container-lowest">
+    <div class="max-w-7xl mx-auto px-page-margin py-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <div class="lg:col-span-5 flex flex-col gap-5">
+        <div class="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-light-surface-container-low border border-light-outline-variant">
+          <span class="w-2 h-2 rounded-full bg-accent"></span>
+          <span class="font-mono text-mono-sm text-light-on-surface" data-design-text-token="mono-sm">2026 SERIES · VERIFIED QVL STOCK</span>
+        </div>
+
+        <h1 class="font-display text-display-lg text-light-on-surface text-balance" data-design-text-token="display-lg">
+          Build your rig with precision hardware.
+        </h1>
+
+        <p class="font-body text-body-lg text-light-on-surface-variant text-pretty max-w-prose" data-design-text-token="body-lg">
+          Every motherboard, DDR5 kit, Wi-Fi 7 card, and Hall-effect peripheral is compatibility-checked before it hits your cart.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+          <a href="{% url 'catalog' %}" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Explore component tiles</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+          </a>
+          {% if featured_product %}
+          <a href="{% url 'product_detail' featured_product.id %}" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center px-5 py-3 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:border-light-primary hover:text-light-primary transition-colors duration-state-change">
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Inspect flagship X870E</span>
+          </a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="lg:col-span-7">
+        <div class="relative rounded border border-light-outline-variant bg-light-surface-container-low overflow-hidden">
+          <img src="{% static 'store/images/hero_custom_pc.jpg' %}" alt="Custom open-frame workstation PC build with cobalt anodized heatsinks" class="w-full h-80 lg:h-96 object-cover">
+          <div class="border-t border-light-outline-variant bg-light-surface-container-lowest px-5 py-3.5 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-6">
+              <div>
+                <span class="block font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Featured Rig</span>
+                <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Forge-One Studio ATX</span>
+              </div>
+              <div class="hidden sm:block border-l border-light-outline-variant pl-6">
+                <span class="block font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Spec Stack</span>
+                <span class="font-mono text-mono-sm text-light-on-surface" data-design-text-token="mono-sm">AM5 · 64GB DDR5 · Wi-Fi 7</span>
+              </div>
+            </div>
+            {% if featured_product %}
+            <button type="button" onclick="addToBuild('{% url 'add_to_cart' featured_product.id %}', 1, '{{ featured_product.name|escapejs }}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+              <span class="font-label text-label-md" data-design-text-token="label-md">Load flagship · ${{ featured_product.price|floatformat:0 }}</span>
             </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav mx-auto fw-medium">
-                    <li class="nav-item"><a class="nav-link px-4 text-dark" href="/">SWITCHES</a></li>
-                    <li class="nav-item"><a class="nav-link px-4 text-dark" href="#">KEYBOARDS</a></li>
-                    <li class="nav-item"><a class="nav-link px-4 text-dark" href="#">KEYCAPS</a></li>
-                </ul>
-                <div class="d-flex">
-                    <a href="/cart/" class="nav-link text-dark fw-bold">Cart ({{ cart_count|default:0 }})</a>
-                </div>
-            </div>
+            {% endif %}
+          </div>
         </div>
-    </nav>
+      </div>
+    </div>
+  </section>
 
-    <div class="hero-banner d-flex align-items-center justify-content-center mb-5">
-        <div class="text-center bg-white p-4" style="max-width: 500px; box-shadow: 0 4px 20px rgba(0,0,0,0.05);">
-            <h2 class="fw-bold mb-3">CUSTOM KEYBOARDS</h2>
-            <p class="text-muted mb-4">Build your endgame mechanical keyboard.</p>
-            <!-- Added id="slow-scroll-btn" to target this with JS -->
-            <a href="#product-grid" id="slow-scroll-btn" class="btn btn-minimal px-4 py-2">SHOP IN STOCK</a>
-        </div>
+  <!-- Live Compatibility & Quick Category Strip -->
+  <section class="border-b border-light-outline-variant bg-light-surface-container-low">
+    <div class="max-w-7xl mx-auto px-page-margin py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Quick category filter">
+        <span class="font-label text-label-md text-light-on-surface-variant mr-2" data-design-text-token="label-md">Filter tiles:</span>
+        <button type="button" data-filter="all" onclick="filterHomeTiles('all', this)" class="home-filter-chip inline-flex items-center px-3.5 py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-md transition-colors duration-state-change">All hardware</button>
+        <button type="button" data-filter="motherboard" onclick="filterHomeTiles('motherboard', this)" class="home-filter-chip inline-flex items-center px-3.5 py-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary font-label text-label-md transition-colors duration-state-change">Motherboards</button>
+        <button type="button" data-filter="keyboard" onclick="filterHomeTiles('keyboard', this)" class="home-filter-chip inline-flex items-center px-3.5 py-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary font-label text-label-md transition-colors duration-state-change">Keyboards</button>
+        <button type="button" data-filter="mouse" onclick="filterHomeTiles('mouse', this)" class="home-filter-chip inline-flex items-center px-3.5 py-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary font-label text-label-md transition-colors duration-state-change">Mice</button>
+        <button type="button" data-filter="ram" onclick="filterHomeTiles('ram', this)" class="home-filter-chip inline-flex items-center px-3.5 py-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary font-label text-label-md transition-colors duration-state-change">DDR5 RAM</button>
+        <button type="button" data-filter="wifi" onclick="filterHomeTiles('wifi', this)" class="home-filter-chip inline-flex items-center px-3.5 py-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary font-label text-label-md transition-colors duration-state-change">Wi-Fi Modules</button>
+      </div>
+
+      <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-success-container text-on-success-container">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">verified</span>
+        <span class="font-label text-label-md" data-design-text-token="label-md">AM5 + DDR5 Compatibility Lock Active</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Component Tiles Grid -->
+  <section class="max-w-7xl mx-auto px-page-margin py-section">
+    <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+      <div>
+        <h2 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Market-ready component tiles</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Click any tile to inspect full QVL specs or add directly to your active PC build.</p>
+      </div>
+      <a href="{% url 'catalog' %}" class="inline-flex items-center gap-1 font-label text-label-lg text-light-primary hover:underline" data-design-text-token="label-lg">
+        <span>Open full matrix</span>
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span>
+      </a>
     </div>
 
-    <div id="product-grid" class="container mb-5">
-        <div class="row">
-            
-            {% for product in products %}
-            <div class="col-md-3 mb-5">
-                <div class="card h-100">
-                    <a href="{% url 'product_detail' product.id %}">
-                        {% if product.image %}
-                            <img src="{{ product.image.url }}" class="product-img mb-3" alt="{{ product.name }}">
-                        {% else %}
-                            <img src="https://images.unsplash.com/photo-1618384887929-16ec33fab9ef?q=80&w=400&auto=format&fit=crop" class="product-img mb-3" alt="Placeholder">
-                        {% endif %}
-                    </a>
-                    
-                    <div class="card-body p-0 d-flex flex-column text-start">
-                        <a href="{% url 'product_detail' product.id %}" class="text-decoration-none text-dark">
-                            <h6 class="card-title fw-bold mb-1">{{ product.name }}</h6>
-                        </a>
-                        <p class="card-text text-muted small flex-grow-1 mb-2">{{ product.description|truncatewords:8 }}</p>
-                        <p class="text-dark fw-bold mb-3">₹{{ product.price }}</p>
-                        
-                        <form action="{% url 'add_to_cart' product.id %}" method="POST" class="mt-auto">
-                            {% csrf_token %}
-                            <button type="submit" class="btn btn-minimal w-100 py-2">ADD TO CART</button>
-                        </form>
-                    </div>
-                </div>
+    <div id="home-tiles-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+      {% for product in products|slice:":5" %}
+      <article data-category="{{ product.category }}" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="home-tile bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary rounded p-5 flex flex-col justify-between gap-4 transition-colors duration-state-change">
+        <div class="flex flex-col gap-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="font-mono text-mono-sm {% if product.category == 'keyboard' or product.category == 'wifi' %}text-light-secondary{% else %}text-light-primary{% endif %}" data-design-text-token="mono-sm">
+                {{ product.badge|default:product.category|upper }}
+              </span>
+              <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">{{ product.name }}</h3>
             </div>
-            {% endfor %}
-            
+            <span class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">${{ product.price }}</span>
+          </div>
+          <a href="{% url 'product_detail' product.id %}" class="block rounded overflow-hidden border border-light-outline-variant bg-light-surface-container-low">
+            {% if product.image %}
+              <img src="{{ product.image.url }}" alt="{{ product.name }}" class="w-full h-48 object-cover hover:scale-105 transition-transform duration-surface-enter">
+            {% elif product.static_image %}
+              <img src="{% static product.static_image %}" alt="{{ product.name }}" class="w-full h-48 object-cover hover:scale-105 transition-transform duration-surface-enter">
+            {% else %}
+              <img src="{% static 'store/images/prod_motherboard.jpg' %}" alt="{{ product.name }}" class="w-full h-48 object-cover hover:scale-105 transition-transform duration-surface-enter">
+            {% endif %}
+          </a>
+          <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">{{ product.description }}</p>
         </div>
+        <footer class="flex items-center gap-2 pt-3 border-t border-light-outline-variant">
+          <button type="button" onclick="addToBuild('{% url 'add_to_cart' product.id %}', 1, '{{ product.name|escapejs }}')" class="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Add to build</span>
+          </button>
+          <a href="{% url 'product_detail' product.id %}" class="inline-flex items-center justify-center px-3.5 py-2 rounded border border-light-outline-variant text-light-on-surface hover:border-light-primary font-label text-label-md transition-colors duration-state-change">Specs</a>
+        </footer>
+      </article>
+      {% endfor %}
+
+      <!-- Build-Your-Own PC Guided Tile -->
+      <article data-category="motherboard ram wifi keyboard mouse" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="home-tile bg-light-surface-container-low border border-light-outline-variant hover:border-light-primary rounded p-5 flex flex-col justify-between gap-4 transition-colors duration-state-change">
+        <div class="flex flex-col gap-3">
+          <span class="font-mono text-mono-sm text-light-primary" data-design-text-token="mono-sm">SYSTEM CONFIGURATOR</span>
+          <h3 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Custom Rig Matrix</h3>
+          <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Filter verified components by socket, RAM speed, and price—compare up to 3 tiles side-by-side.</p>
+          <div class="grid grid-cols-2 gap-2 pt-2">
+            <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded p-3">
+              <span class="block font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">100%</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">QVL Verified</span>
+            </div>
+            <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded p-3">
+              <span class="block font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">24h</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Express Dispatch</span>
+            </div>
+          </div>
+        </div>
+        <footer class="pt-3 border-t border-light-outline-variant">
+          <a href="{% url 'catalog' %}" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-light-surface-container-lowest border border-light-primary text-light-primary hover:bg-light-primary hover:text-light-on-primary transition-colors duration-state-change">
+            <span class="font-label text-label-md" data-design-text-token="label-md">Launch Interactive Catalog</span>
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+          </a>
+        </footer>
+      </article>
     </div>
+  </section>
+</main>
+{% endblock %}
 
-    <!-- Custom Slow Scroll Script -->
-    <script>
-        document.getElementById('slow-scroll-btn').addEventListener('click', function(e) {
-            e.preventDefault();
-            const target = document.getElementById('product-grid');
-            const targetPosition = target.getBoundingClientRect().top + window.scrollY;
-            const startPosition = window.scrollY;
-            const distance = targetPosition - startPosition;
-            
-            // Edit this number to change the speed (1200 = 1.2 seconds)
-            const duration = 1200; 
-            let start = null;
+{% block extra_scripts %}
+<script>
+  function filterHomeTiles(cat, btn) {
+    document.querySelectorAll('.home-filter-chip').forEach(el => {
+      el.className = 'home-filter-chip inline-flex items-center px-3.5 py-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary font-label text-label-md transition-colors duration-state-change';
+    });
+    btn.className = 'home-filter-chip inline-flex items-center px-3.5 py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-md transition-colors duration-state-change';
 
-            function animation(currentTime) {
-                if (start === null) start = currentTime;
-                const timeElapsed = currentTime - start;
-                
-                // Easing function for a cinematic start and stop
-                const ease = (t, b, c, d) => {
-                    t /= d / 2;
-                    if (t < 1) return c / 2 * t * t * t + b;
-                    t -= 2;
-                    return c / 2 * (t * t * t + 2) + b;
-                };
-
-                window.scrollTo(0, ease(timeElapsed, startPosition, distance, duration));
-
-                if (timeElapsed < duration) {
-                    requestAnimationFrame(animation);
-                }
-            }
-
-            requestAnimationFrame(animation);
-        });
-    </script>
-</body>
-</html>
+    document.querySelectorAll('.home-tile').forEach(tile => {
+      const cats = tile.getAttribute('data-category') || '';
+      if (cat === 'all' || cats.includes(cat)) {
+        tile.classList.remove('hidden');
+      } else {
+        tile.classList.add('hidden');
+      }
+    });
+  }
+</script>
+{% endblock %}

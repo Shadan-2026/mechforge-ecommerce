@@ -1,87 +1,196 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>{{ product.name }} | MechForge</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        body { background-color: #ffffff; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
-        .navbar { border-bottom: 1px solid #eaeaea; }
-        
-        .product-image-container { background-color: #f8f9fa; border-radius: 4px; padding: 20px; }
-        .main-img { width: 100%; object-fit: cover; border-radius: 4px; }
-        
-        .product-title { font-weight: 700; font-size: 2rem; color: #111; letter-spacing: -0.5px; }
-        .product-price { font-weight: 600; font-size: 1.25rem; color: #333; }
-        
-        .specs-list { list-style-type: square; padding-left: 20px; color: #555; line-height: 1.8; }
-        
-        .btn-minimal { 
-            background-color: #000; color: #fff; border-radius: 2px; 
-            font-weight: 600; text-transform: uppercase; letter-spacing: 1px; padding: 15px;
-        }
-        .btn-minimal:hover { background-color: #333; color: #fff; }
-    </style>
-</head>
-<body>
+{% extends 'store/base.html' %}
+{% load static %}
 
-    <nav class="navbar navbar-expand-lg navbar-light bg-white py-3">
-        <div class="container">
-            <a class="navbar-brand fw-bold fs-4 tracking-wide" href="/">MECHFORGE</a>
-            <div class="d-flex ms-auto">
-                <!-- Updated Cart Link -->
-                <a href="/cart/" class="nav-link text-dark fw-bold">Cart ({{ cart_count|default:0 }})</a>
-            </div>
-        </div>
-    </nav>
+{% block title %}MechForge — {{ product.name }} Product Detail{% endblock %}
 
-    <div class="container mt-5 mb-5">
-        <nav aria-label="breadcrumb" class="mb-4">
-            <ol class="breadcrumb small">
-                <li class="breadcrumb-item"><a href="/" class="text-decoration-none text-muted">Home</a></li>
-                <li class="breadcrumb-item"><a href="/" class="text-decoration-none text-muted">Products</a></li>
-                <li class="breadcrumb-item active fw-bold" aria-current="page">{{ product.name }}</li>
-            </ol>
-        </nav>
+{% block content %}
+<main class="flex-1 max-w-7xl w-full mx-auto px-page-margin py-8">
+  <!-- Breadcrumb -->
+  <nav aria-label="Breadcrumb" class="flex items-center gap-2 font-mono text-mono-sm text-light-on-surface-variant mb-6">
+    <a href="{% url 'store' %}" class="hover:text-light-primary">MechForge</a>
+    <span>/</span>
+    <a href="{% url 'catalog' %}?cat={{ product.category }}" class="hover:text-light-primary">{{ product.get_category_display|default:"Hardware" }}</a>
+    <span>/</span>
+    <span class="text-light-on-surface">{{ product.name }}</span>
+  </nav>
 
-        <div class="row gx-5">
-            <div class="col-md-7 mb-4">
-                <div class="product-image-container mb-3">
-                    {% if product.image %}
-                        <img src="{{ product.image.url }}" class="main-img" alt="{{ product.name }}">
-                    {% else %}
-                        <img src="https://images.unsplash.com/photo-1595225476474-87563907a212?q=80&w=800&auto=format&fit=crop" class="main-img" alt="Placeholder">
-                    {% endif %}
-                </div>
-            </div>
-
-            <div class="col-md-5">
-                <h1 class="product-title mb-2">{{ product.name }}</h1>
-                <p class="product-price mb-4">₹{{ product.price }}</p>
-
-                <hr class="mb-4 text-muted">
-
-                <div class="mb-4">
-                    <h6 class="fw-bold mb-3 text-uppercase" style="font-size: 0.85rem; letter-spacing: 1px;">Specs</h6>
-                    <ul class="specs-list small">
-                        <li>{{ product.description }}</li>
-                        <li>Layout: 65% Form Factor</li>
-                        <li>Case Material: Aluminum</li>
-                        <li>Mounting Style: Gasket Mount</li>
-                        <li>PCB: Hotswap, RGB Backlit</li>
-                    </ul>
-                </div>
-
-                <!-- Updated to route to add_to_cart -->
-                <form action="{% url 'add_to_cart' product.id %}" method="POST" class="mt-4">
-                    {% csrf_token %}
-                    <button type="submit" class="btn btn-minimal w-100">ADD TO CART</button>
-                </form>
-                
-                <p class="text-muted small mt-3 text-center">Free shipping on orders over ₹5000</p>
-            </div>
-        </div>
+  <!-- 2-Column Product Showcase -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 pb-10 border-b border-light-outline-variant">
+    <!-- Left: Gallery -->
+    <div class="lg:col-span-7 flex flex-col gap-4">
+      <div class="rounded border border-light-outline-variant bg-light-surface-container-lowest overflow-hidden">
+        {% if product.image %}
+          <img id="main-product-img" src="{{ product.image.url }}" alt="{{ product.name }}" class="w-full h-96 object-cover">
+        {% elif product.static_image %}
+          <img id="main-product-img" src="{% static product.static_image %}" alt="{{ product.name }}" class="w-full h-96 object-cover">
+        {% else %}
+          <img id="main-product-img" src="{% static 'store/images/prod_motherboard.jpg' %}" alt="{{ product.name }}" class="w-full h-96 object-cover">
+        {% endif %}
+      </div>
+      <div class="grid grid-cols-3 gap-3">
+        {% if product.specs_json.gallery %}
+          {% for thumb in product.specs_json.gallery %}
+          <button type="button" onclick="swapGallery('{% static thumb.src %}', this)" class="thumb-btn rounded {% if forloop.first %}border-2 border-light-primary{% else %}border border-light-outline-variant hover:border-light-primary{% endif %} bg-light-surface-container-lowest overflow-hidden">
+            <img src="{% static thumb.src %}" alt="{{ thumb.alt }}" class="w-full h-24 object-cover">
+          </button>
+          {% endfor %}
+        {% else %}
+          <button type="button" onclick="swapGallery('{% static product.static_image|default:"store/images/prod_motherboard.jpg" %}', this)" class="thumb-btn rounded border-2 border-light-primary bg-light-surface-container-lowest overflow-hidden">
+            <img src="{% static product.static_image|default:'store/images/prod_motherboard.jpg' %}" alt="{{ product.name }}" class="w-full h-24 object-cover">
+          </button>
+          <button type="button" onclick="swapGallery('{% static "store/images/prod_ram.jpg" %}', this)" class="thumb-btn rounded border border-light-outline-variant bg-light-surface-container-lowest overflow-hidden hover:border-light-primary">
+            <img src="{% static 'store/images/prod_ram.jpg' %}" alt="Compatible DDR5 RAM pairing" class="w-full h-24 object-cover">
+          </button>
+          <button type="button" onclick="swapGallery('{% static "store/images/hero_custom_pc.jpg" %}', this)" class="thumb-btn rounded border border-light-outline-variant bg-light-surface-container-lowest overflow-hidden hover:border-light-primary">
+            <img src="{% static 'store/images/hero_custom_pc.jpg' %}" alt="Installed inside Forge-One chassis" class="w-full h-24 object-cover">
+          </button>
+        {% endif %}
+      </div>
     </div>
 
-</body>
-</html>
+    <!-- Right: Configuration & Purchase -->
+    <div class="lg:col-span-5 flex flex-col gap-5">
+      <div class="flex items-center justify-between">
+        <span class="font-mono text-mono-sm text-light-primary" id="sku-readout">SKU: {{ product.sku|default:"MF-HW-01" }}</span>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full {% if product.in_stock %}bg-success-container text-on-success-container{% else %}bg-light-error-container text-light-on-error-container{% endif %} font-label text-label-sm">
+          <span class="material-symbols-outlined text-[14px]" aria-hidden="true">{% if product.in_stock %}verified{% else %}schedule{% endif %}</span>
+          <span>{% if product.in_stock %}In Stock · Ships Today{% else %}Backordered{% endif %}</span>
+        </span>
+      </div>
+
+      <h1 class="font-display text-display-md text-light-on-surface" data-design-text-token="display-md">{{ product.name }}</h1>
+
+      <div class="flex items-baseline gap-3">
+        <span id="price-display" class="font-mono text-headline-lg text-light-on-surface tabular-nums">${{ product.price }}</span>
+        <span class="font-body text-body-sm text-light-on-surface-variant">{{ product.specs_json.detail_subtitle|default:"Includes 3-year advance replacement" }}</span>
+      </div>
+
+      <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
+        {{ product.specs_json.long_description|default:product.description }}
+      </p>
+
+      {% if product.specs_json.editions %}
+      <!-- Edition / Bundle Selector -->
+      <div class="flex flex-col gap-2">
+        <span class="font-label text-label-md text-light-on-surface">Select configuration:</span>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          {% for ed in product.specs_json.editions %}
+          <button type="button" onclick="selectEdition('{{ ed.label|escapejs }}', {{ ed.price }}, '{{ ed.sku|escapejs }}', this)" class="ed-btn text-left p-3 rounded {% if forloop.first %}border-2 border-light-primary bg-light-surface-container-low{% else %}border border-light-outline-variant bg-light-surface-container-lowest hover:border-light-primary{% endif %}">
+            <span class="block font-title text-title-md text-light-on-surface">{{ ed.label }}</span>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant">{{ ed.note }}</span>
+          </button>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Quantity + Add to Build -->
+      <div class="flex items-center gap-3 pt-2">
+        <div class="inline-flex items-center border border-light-outline-variant rounded bg-light-surface-container-lowest">
+          <button type="button" onclick="stepQty(-1)" aria-label="Decrease quantity" class="w-10 h-11 flex items-center justify-center hover:text-light-primary font-label text-label-lg">-</button>
+          <span id="qty-val" class="w-10 text-center font-mono text-mono-md tabular-nums">1</span>
+          <button type="button" onclick="stepQty(1)" aria-label="Increase quantity" class="w-10 h-11 flex items-center justify-center hover:text-light-primary font-label text-label-lg">+</button>
+        </div>
+
+        <button type="button" onclick="addToBuild('{% url 'add_to_cart' product.id %}', qty, '{{ product.name|escapejs }}')" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="flex-1 h-11 inline-flex items-center justify-center gap-2 px-6 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_shopping_cart</span>
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Add to build</span>
+        </button>
+      </div>
+
+      <a href="{% url 'cart_view' %}" class="inline-flex items-center justify-center gap-2 py-2.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary font-label text-label-md">
+        <span>Proceed to Cart &amp; Checkout</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Tabbed Technical Specifications & QVL -->
+  <section class="py-8">
+    <div role="tablist" aria-label="Product specification tabs" class="flex items-center gap-6 border-b border-light-outline-variant">
+      <button role="tab" aria-selected="true" onclick="switchDetailTab('specs', this)" class="detail-tab pb-3 border-b-2 border-light-primary text-light-primary font-label text-label-lg">Specifications</button>
+      <button role="tab" aria-selected="false" onclick="switchDetailTab('qvl', this)" class="detail-tab pb-3 border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-label text-label-lg">Compatibility QVL</button>
+    </div>
+
+    <div id="panel-specs" class="pt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+      {% if product.specs_json.specs %}
+        {% for spec in product.specs_json.specs %}
+        <div class="p-4 rounded border border-light-outline-variant bg-light-surface-container-lowest flex justify-between gap-4">
+          <span class="font-body text-body-md text-light-on-surface-variant">{{ spec.label }}</span>
+          <span class="font-mono text-mono-md text-light-on-surface text-right">{{ spec.value }}</span>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="p-4 rounded border border-light-outline-variant bg-light-surface-container-lowest flex justify-between gap-4">
+          <span class="font-body text-body-md text-light-on-surface-variant">Overview</span>
+          <span class="font-mono text-mono-md text-light-on-surface text-right">{{ product.description }}</span>
+        </div>
+        <div class="p-4 rounded border border-light-outline-variant bg-light-surface-container-lowest flex justify-between gap-4">
+          <span class="font-body text-body-md text-light-on-surface-variant">Category</span>
+          <span class="font-mono text-mono-md text-light-on-surface text-right">{{ product.get_category_display }}</span>
+        </div>
+      {% endif %}
+    </div>
+
+    <div id="panel-qvl" class="hidden pt-6">
+      <div class="p-5 rounded border border-light-outline-variant bg-light-surface-container-lowest flex flex-col gap-3">
+        <h2 class="font-title text-title-lg text-light-on-surface">Verified MechForge QVL Pairings</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant">Bench-tested across MechForge reference platforms with zero boot-training or bus-timing issues:</p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 font-mono text-mono-sm">
+          {% if product.specs_json.qvl %}
+            {% for qvl_item in product.specs_json.qvl %}
+            <div class="p-3 rounded bg-light-surface-container-low border border-light-outline-variant">{{ qvl_item }}</div>
+            {% endfor %}
+          {% else %}
+            <div class="p-3 rounded bg-light-surface-container-low border border-light-outline-variant">MechForge Reference ATX — PASS</div>
+            <div class="p-3 rounded bg-light-surface-container-low border border-light-outline-variant">PCIe / USB4 Signal Integrity — PASS</div>
+            <div class="p-3 rounded bg-light-surface-container-low border border-light-outline-variant">Thermal Burn-In 24h — PASS</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  let unitPrice = {{ product.price }};
+  let qty = 1;
+
+  function swapGallery(src, btn) {
+    document.getElementById('main-product-img').src = src;
+    document.querySelectorAll('.thumb-btn').forEach(el => {
+      el.className = 'thumb-btn rounded border border-light-outline-variant bg-light-surface-container-lowest overflow-hidden hover:border-light-primary';
+    });
+    btn.className = 'thumb-btn rounded border-2 border-light-primary bg-light-surface-container-lowest overflow-hidden';
+  }
+
+  function selectEdition(label, price, sku, btn) {
+    unitPrice = price;
+    document.getElementById('price-display').textContent = '$' + price.toFixed(2);
+    document.getElementById('sku-readout').textContent = 'SKU: ' + sku;
+    document.querySelectorAll('.ed-btn').forEach(el => {
+      el.className = 'ed-btn text-left p-3 rounded border border-light-outline-variant bg-light-surface-container-lowest hover:border-light-primary';
+    });
+    btn.className = 'ed-btn text-left p-3 rounded border-2 border-light-primary bg-light-surface-container-low';
+  }
+
+  function stepQty(delta) {
+    qty = Math.max(1, qty + delta);
+    document.getElementById('qty-val').textContent = qty;
+  }
+
+  function switchDetailTab(tab, btn) {
+    document.querySelectorAll('.detail-tab').forEach(el => {
+      el.setAttribute('aria-selected', 'false');
+      el.className = 'detail-tab pb-3 border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-label text-label-lg';
+    });
+    btn.setAttribute('aria-selected', 'true');
+    btn.className = 'detail-tab pb-3 border-b-2 border-light-primary text-light-primary font-label text-label-lg';
+
+    document.getElementById('panel-specs').classList.toggle('hidden', tab !== 'specs');
+    document.getElementById('panel-qvl').classList.toggle('hidden', tab !== 'qvl');
+  }
+</script>
+{% endblock %}

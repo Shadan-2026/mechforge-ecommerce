@@ -1,67 +1,248 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Your Cart | MechForge</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        body { background-color: #ffffff; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
-        .navbar { border-bottom: 1px solid #eaeaea; }
-        .btn-minimal { background-color: #000; color: #fff; border-radius: 2px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; padding: 15px; }
-        .btn-minimal:hover { background-color: #333; color: #fff; }
-    </style>
-</head>
-<body>
+{% extends 'store/base.html' %}
+{% load static %}
 
-    <!-- NAVIGATION -->
-    <nav class="navbar navbar-expand-lg navbar-light bg-white py-3">
-        <div class="container">
-            <a class="navbar-brand fw-bold fs-4 tracking-wide" href="/">MECHFORGE</a>
-            <div class="d-flex ms-auto">
-                <a href="/cart/" class="nav-link text-dark fw-bold">Cart ({{ cart_count }})</a>
-            </div>
-        </div>
-    </nav>
+{% block title %}MechForge — Build Cart &amp; Checkout{% endblock %}
 
-    <div class="container mt-5 mb-5">
-        <h2 class="fw-bold mb-4">YOUR CART</h2>
-        
-        {% if cart_items %}
-            <table class="table align-middle">
-                <thead>
-                    <tr>
-                        <th>Product</th>
-                        <th>Price</th>
-                        <th>Quantity</th>
-                        <th>Total</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for item in cart_items %}
-                    <tr>
-                        <td class="fw-bold">{{ item.product.name }}</td>
-                        <td>₹{{ item.product.price }}</td>
-                        <td>{{ item.quantity }}</td>
-                        <td class="fw-bold">₹{{ item.total_price }}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-            
-            <div class="d-flex justify-content-end mt-4">
-                <div class="text-end">
-                    <h4 class="fw-bold mb-3">Subtotal: ₹{{ cart_total }}</h4>
-                    <form action="{% url 'checkout' %}" method="POST">
-                        {% csrf_token %}
-                        <button type="submit" class="btn btn-minimal px-5">CHECKOUT</button>
-                    </form>
-                </div>
-            </div>
-        {% else %}
-            <p class="text-muted">Your cart is currently empty.</p>
-            <a href="/" class="btn btn-minimal px-4 py-2 mt-3">CONTINUE SHOPPING</a>
-        {% endif %}
+{% block header %}
+<!-- Focused Task Flow Header -->
+<header class="bg-light-surface-container-lowest border-b border-light-outline-variant">
+  <div class="max-w-7xl mx-auto px-page-margin h-16 flex items-center justify-between gap-6">
+    <a href="{% url 'catalog' %}" class="inline-flex items-center gap-2 font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">
+      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+      <span>Back to catalog</span>
+    </a>
+
+    <div class="flex items-center gap-2.5">
+      <span class="w-7 h-7 rounded bg-light-primary text-light-on-primary flex items-center justify-center">
+        <span class="material-symbols-outlined text-[18px]">memory</span>
+      </span>
+      <span class="font-headline text-title-md text-light-on-surface">MechForge Secure Checkout</span>
     </div>
 
-</body>
-</html>
+    <div class="hidden sm:flex items-center gap-2 font-mono text-mono-sm text-on-success-container bg-success-container px-3 py-1 rounded-full">
+      <span class="material-symbols-outlined text-[14px]" aria-hidden="true">verified</span>
+      <span>100% Build Compatible</span>
+    </div>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+<main class="flex-1 max-w-7xl w-full mx-auto px-page-margin py-8">
+  {% if cart_items %}
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+    <!-- Left Column: Build Items + Shipping & Payment -->
+    <div class="lg:col-span-7 flex flex-col gap-6">
+      <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded p-6">
+        <div class="flex items-center justify-between pb-4 border-b border-light-outline-variant">
+          <h1 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Your PC Build Cart</h1>
+          <span class="font-mono text-mono-sm text-light-on-surface-variant" id="cart-item-count">{{ cart_count }} item{{ cart_count|pluralize }}</span>
+        </div>
+
+        <div class="divide-y divide-light-outline-variant" id="cart-items-list">
+          {% for item in cart_items %}
+          <div class="py-4 flex items-center justify-between gap-4 cart-row" data-price="{{ item.product.price }}" data-update-url="{% url 'update_cart' item.product.id %}">
+            <div class="flex items-center gap-4">
+              {% if item.product.image %}
+                <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="w-16 h-16 rounded object-cover border border-light-outline-variant">
+              {% elif item.product.static_image %}
+                <img src="{% static item.product.static_image %}" alt="{{ item.product.name }}" class="w-16 h-16 rounded object-cover border border-light-outline-variant">
+              {% else %}
+                <img src="{% static 'store/images/prod_motherboard.jpg' %}" alt="{{ item.product.name }}" class="w-16 h-16 rounded object-cover border border-light-outline-variant">
+              {% endif %}
+              <div>
+                <a href="{% url 'product_detail' item.product.id %}" class="font-title text-title-md text-light-on-surface hover:text-light-primary">{{ item.product.name }}</a>
+                <span class="block font-mono text-mono-sm text-light-on-surface-variant">{{ item.product.catalog_badge|default:item.product.spec_summary }}</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-4">
+              <div class="inline-flex items-center border border-light-outline-variant rounded">
+                <button type="button" onclick="updateRowQty(this, 'dec')" aria-label="Decrease quantity" class="w-8 h-8 flex items-center justify-center hover:text-light-primary">-</button>
+                <span class="row-qty w-8 text-center font-mono text-mono-sm tabular-nums">{{ item.quantity }}</span>
+                <button type="button" onclick="updateRowQty(this, 'inc')" aria-label="Increase quantity" class="w-8 h-8 flex items-center justify-center hover:text-light-primary">+</button>
+              </div>
+              <span class="row-total font-mono text-mono-md text-light-on-surface tabular-nums w-20 text-right">${{ item.total_price|floatformat:2 }}</span>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+
+      <!-- Shipping & Payment Form -->
+      <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded p-6 flex flex-col gap-5">
+        <h2 class="font-headline text-headline-md text-light-on-surface">Shipping &amp; Payment</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+            <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Full name</span>
+            <input type="text" placeholder="Alex Mercer" class="w-full rounded border border-light-outline-variant bg-light-surface px-3.5 py-2 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+          </label>
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+            <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Email for tracking</span>
+            <input type="email" placeholder="alex.mercer@studio.io" class="w-full rounded border border-light-outline-variant bg-light-surface px-3.5 py-2 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="shipping-option flex items-center justify-between p-3.5 rounded border-2 border-light-primary bg-light-surface-container-low cursor-pointer">
+            <div class="flex items-center gap-2.5">
+              <input type="radio" name="shipping_choice" value="0" checked onchange="setShipping(0, this)" class="text-light-primary focus:ring-light-primary">
+              <div>
+                <span class="block font-label text-label-md text-light-on-surface">Standard Insured</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant">2–4 business days</span>
+              </div>
+            </div>
+            <span class="font-mono text-mono-md text-light-on-surface">Free</span>
+          </label>
+
+          <label class="shipping-option flex items-center justify-between p-3.5 rounded border border-light-outline-variant bg-light-surface-container-lowest cursor-pointer hover:border-light-primary">
+            <div class="flex items-center gap-2.5">
+              <input type="radio" name="shipping_choice" value="18" onchange="setShipping(18, this)" class="text-light-primary focus:ring-light-primary">
+              <div>
+                <span class="block font-label text-label-md text-light-on-surface">Next-Day Air</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant">Guaranteed tomorrow</span>
+              </div>
+            </div>
+            <span class="font-mono text-mono-md text-light-on-surface tabular-nums">$18.00</span>
+          </label>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Column: Sticky Order Summary -->
+    <aside class="lg:col-span-5 bg-light-surface-container-lowest border border-light-outline-variant rounded p-6 flex flex-col gap-5 sticky top-8">
+      <h2 class="font-headline text-headline-md text-light-on-surface">Order Summary</h2>
+
+      <div class="flex gap-2">
+        <input id="promo-input" type="text" placeholder="Promo code (try FORGE10)" class="flex-1 rounded border border-light-outline-variant bg-light-surface px-3 py-2 font-mono text-mono-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+        <button type="button" onclick="applyPromo()" class="px-4 py-2 rounded border border-light-outline-variant hover:border-light-primary font-label text-label-md">Apply</button>
+      </div>
+
+      <div class="space-y-2.5 pt-2 border-t border-light-outline-variant font-body text-body-md">
+        <div class="flex justify-between">
+          <span class="text-light-on-surface-variant">Components subtotal</span>
+          <span id="summary-subtotal" class="font-mono text-mono-md tabular-nums">${{ cart_total|floatformat:2 }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-light-on-surface-variant">Shipping</span>
+          <span id="summary-shipping" class="font-mono text-mono-md tabular-nums">Free</span>
+        </div>
+        <div id="discount-row" class="hidden flex justify-between text-success">
+          <span>Promo (FORGE10)</span>
+          <span id="summary-discount" class="font-mono text-mono-md tabular-nums">-$0.00</span>
+        </div>
+        <div class="flex justify-between pt-3 border-t border-light-outline-variant font-title text-title-lg text-light-on-surface">
+          <span>Total</span>
+          <span id="summary-total" class="font-mono tabular-nums">${{ cart_total|floatformat:2 }}</span>
+        </div>
+      </div>
+
+      <form action="{% url 'checkout' %}" method="post">
+        {% csrf_token %}
+        <input type="hidden" name="shipping" id="checkout-shipping-input" value="0">
+        <input type="hidden" name="promo_code" id="checkout-promo-input" value="">
+        <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full py-3 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change font-label text-label-lg">
+          Complete order · <span id="pay-btn-total" class="font-mono tabular-nums">${{ cart_total|floatformat:2 }}</span>
+        </button>
+      </form>
+    </aside>
+  </div>
+  {% else %}
+  <section class="max-w-xl mx-auto bg-light-surface-container-lowest border border-light-outline-variant rounded p-8 text-center flex flex-col items-center gap-4">
+    <span class="w-12 h-12 rounded-full bg-light-surface-container-low text-light-primary flex items-center justify-center">
+      <span class="material-symbols-outlined text-[24px]">shopping_bag</span>
+    </span>
+    <h1 class="font-headline text-headline-md text-light-on-surface">Your PC Build Cart is empty</h1>
+    <p class="font-body text-body-md text-light-on-surface-variant">Browse the Interactive Hardware Matrix to add QVL-verified motherboards, DDR5 kits, and peripherals.</p>
+    <a href="{% url 'catalog' %}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg transition-colors duration-state-change">
+      <span>Explore component tiles</span>
+      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+    </a>
+  </section>
+  {% endif %}
+</main>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  let shippingCost = 0;
+  let promoActive = false;
+
+  function recalc() {
+    let subtotal = 0;
+    let count = 0;
+    document.querySelectorAll('.cart-row').forEach(row => {
+      const price = parseFloat(row.getAttribute('data-price'));
+      const qty = parseInt(row.querySelector('.row-qty').textContent, 10);
+      const rowSum = price * qty;
+      row.querySelector('.row-total').textContent = '$' + rowSum.toFixed(2);
+      subtotal += rowSum;
+      count += qty;
+    });
+
+    if (count === 0) {
+      window.location.reload();
+      return;
+    }
+
+    const discount = promoActive ? subtotal * 0.1 : 0;
+    const total = subtotal - discount + shippingCost;
+
+    document.getElementById('cart-item-count').textContent = count + ' item' + (count === 1 ? '' : 's');
+    document.getElementById('summary-subtotal').textContent = '$' + subtotal.toFixed(2);
+    document.getElementById('summary-shipping').textContent = shippingCost === 0 ? 'Free' : '$' + shippingCost.toFixed(2);
+    document.getElementById('discount-row').classList.toggle('hidden', !promoActive);
+    document.getElementById('summary-discount').textContent = '-$' + discount.toFixed(2);
+    document.getElementById('summary-total').textContent = '$' + total.toFixed(2);
+    document.getElementById('pay-btn-total').textContent = '$' + total.toFixed(2);
+  }
+
+  async function updateRowQty(btn, action) {
+    const row = btn.closest('.cart-row');
+    const url = row.getAttribute('data-update-url');
+    const formData = new FormData();
+    formData.append('action', action);
+
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'X-CSRFToken': getCsrfToken(),
+          'X-Requested-With': 'fetch',
+        },
+        body: formData,
+      });
+      if (!res.ok) throw new Error('Failed');
+      const data = await res.json();
+      if (data.item_qty <= 0) {
+        row.remove();
+      } else {
+        row.querySelector('.row-qty').textContent = data.item_qty;
+      }
+      recalc();
+    } catch (err) {
+      showBuildToast('Could not update item quantity');
+    }
+  }
+
+  function setShipping(cost, inputEl) {
+    shippingCost = cost;
+    document.getElementById('checkout-shipping-input').value = cost;
+    document.querySelectorAll('.shipping-option').forEach(label => {
+      label.className = 'shipping-option flex items-center justify-between p-3.5 rounded border border-light-outline-variant bg-light-surface-container-lowest cursor-pointer hover:border-light-primary';
+    });
+    if (inputEl) {
+      inputEl.closest('.shipping-option').className = 'shipping-option flex items-center justify-between p-3.5 rounded border-2 border-light-primary bg-light-surface-container-low cursor-pointer';
+    }
+    recalc();
+  }
+
+  function applyPromo() {
+    const code = document.getElementById('promo-input').value.trim().toUpperCase();
+    promoActive = (code === 'FORGE10');
+    document.getElementById('checkout-promo-input').value = promoActive ? 'FORGE10' : '';
+    showBuildToast(promoActive ? 'Promo FORGE10 applied (10% off)' : 'Invalid promo code (try FORGE10)');
+    recalc();
+  }
+</script>
+{% endblock %}
