@@ -228,6 +228,29 @@ window.MECHFORGE_PRODUCTS = [
 ];
 
 (function () {
+  try {
+    const saved = localStorage.getItem('mechforge_theme');
+    if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
+    }
+  } catch {}
+})();
+
+function syncThemeIcon() {
+  const isDark = document.documentElement.classList.contains('dark');
+  const icon = document.getElementById('theme-toggle-icon');
+  if (icon) icon.textContent = isDark ? 'light_mode' : 'dark_mode';
+}
+
+window.toggleTheme = function () {
+  const isDark = document.documentElement.classList.toggle('dark');
+  try {
+    localStorage.setItem('mechforge_theme', isDark ? 'dark' : 'light');
+  } catch {}
+  syncThemeIcon();
+};
+
+(function () {
   const STORAGE_KEY = 'mechforge_build_cart_v1';
   const DEFAULT_CART = [
     { id: 'x870e-carbon-pro', name: 'X870E Carbon Pro ATX', subtitle: 'AM5 · Wi-Fi 7 · PCIe 5.0', price: 389, qty: 1, image: 'images/prod_motherboard.jpg' },
@@ -324,5 +347,8 @@ window.MECHFORGE_PRODUCTS = [
     }
   };
 
-  document.addEventListener('DOMContentLoaded', () => syncHeaderCart());
+  document.addEventListener('DOMContentLoaded', () => {
+    syncHeaderCart();
+    syncThemeIcon();
+  });
 })();
