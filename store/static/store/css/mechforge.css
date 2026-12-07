@@ -1,3 +1,93 @@
+:root {
+  --mf-accent: #EA580C;
+  --mf-success: #15803D;
+  --mf-on-success: #FFFFFF;
+  --mf-success-container: #DCFCE7;
+  --mf-on-success-container: #14532D;
+
+  --mf-primary: #0037B0;
+  --mf-on-primary: #FFFFFF;
+  --mf-primary-container: #1D4ED8;
+  --mf-on-primary-container: #FFFFFF;
+
+  --mf-secondary: #A73A00;
+  --mf-on-secondary: #FFFFFF;
+  --mf-secondary-container: #FD651E;
+  --mf-on-secondary-container: #370E00;
+
+  --mf-error: #BA1A1A;
+  --mf-on-error: #FFFFFF;
+  --mf-error-container: #FFDAD6;
+  --mf-on-error-container: #93000A;
+
+  --mf-background: #FAF8FF;
+  --mf-on-background: #1A1B23;
+  --mf-surface: #FAF8FF;
+  --mf-surface-dim: #D9D9E5;
+  --mf-surface-bright: #FAF8FF;
+  --mf-surface-lowest: #FFFFFF;
+  --mf-surface-low: #F3F2FE;
+  --mf-surface-container: #EDEDF9;
+  --mf-surface-high: #E8E7F3;
+  --mf-surface-highest: #E2E1ED;
+  --mf-on-surface: #1A1B23;
+  --mf-surface-variant: #E0E1F4;
+  --mf-on-surface-variant: #434655;
+  --mf-outline: #747686;
+  --mf-outline-variant: #C4C5D7;
+  --mf-inverse-surface: #2E3039;
+  --mf-inverse-on-surface: #F0F0FB;
+  --mf-inverse-primary: #B7C4FF;
+}
+
+html.dark {
+  color-scheme: dark;
+
+  --mf-success: #4ADE80;
+  --mf-on-success: #052E16;
+  --mf-success-container: #14532D;
+  --mf-on-success-container: #BBF7D0;
+
+  --mf-primary: #B7C4FF;
+  --mf-on-primary: #002682;
+  --mf-primary-container: #93A8FF;
+  --mf-on-primary-container: #001B5E;
+
+  --mf-secondary: #FFB599;
+  --mf-on-secondary: #5A1C00;
+  --mf-secondary-container: #F66018;
+  --mf-on-secondary-container: #320C00;
+
+  --mf-error: #FFB4AB;
+  --mf-on-error: #690005;
+  --mf-error-container: #93000A;
+  --mf-on-error-container: #FFDAD6;
+
+  --mf-background: #11131B;
+  --mf-on-background: #E2E1ED;
+  --mf-surface: #11131B;
+  --mf-surface-dim: #11131B;
+  --mf-surface-bright: #373942;
+  --mf-surface-lowest: #0C0E16;
+  --mf-surface-low: #1A1B23;
+  --mf-surface-container: #1E1F27;
+  --mf-surface-high: #282932;
+  --mf-surface-highest: #33343D;
+  --mf-on-surface: #E2E1ED;
+  --mf-surface-variant: #434655;
+  --mf-on-surface-variant: #C4C5D7;
+  --mf-outline: #8E90A0;
+  --mf-outline-variant: #434655;
+  --mf-inverse-surface: #E2E1ED;
+  --mf-inverse-on-surface: #1A1B23;
+  --mf-inverse-primary: #2151DA;
+}
+
+html.dark body {
+  background-color: var(--mf-surface);
+  color: var(--mf-on-surface);
+}
+
 .material-symbols-outlined {
   display: inline-block;
   width: 1em;

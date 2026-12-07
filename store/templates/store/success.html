@@ -8,15 +8,39 @@
     <span class="w-12 h-12 rounded-full bg-success-container text-on-success-container flex items-center justify-center">
       <span class="material-symbols-outlined text-[24px]" aria-hidden="true">check_circle</span>
     </span>
-    <span class="font-mono text-mono-sm text-light-primary">ORDER #MF-94821 CONFIRMED</span>
+    <span class="font-mono text-mono-sm text-light-primary">
+      {% if order %}ORDER #{{ order.order_number }} CONFIRMED{% else %}ORDER #MF-94821 CONFIRMED{% endif %}
+    </span>
     <h1 class="font-display text-display-md text-light-on-surface">Build order confirmed</h1>
     <p class="font-body text-body-md text-light-on-surface-variant">
-      {% if demo_mode %}
-        Completed in local demo mode (set <code class="font-mono text-mono-sm">STRIPE_SECRET_KEY</code> in <code class="font-mono text-mono-sm">.env</code> to enable live Stripe Checkout). Bench verification &amp; dispatch details are ready.
+      {% if order %}
+        Sandbox payment authorized for <strong>{{ order.customer_name }}</strong>. Bench verification &amp; dispatch tracking queued for <span class="font-mono text-mono-sm">{{ order.customer_email }}</span>.
+      {% elif demo_mode %}
+        Completed in local sandbox mode. Bench verification &amp; dispatch details are ready.
       {% else %}
-        Payment verified via Stripe. Bench verification &amp; dispatch tracking have been queued for your email.
+        Payment verified. Bench verification &amp; dispatch tracking have been queued for your email.
       {% endif %}
     </p>
+
+    {% if order %}
+    <div class="w-full rounded border border-light-outline-variant bg-light-surface-container-low p-4 text-left space-y-2 font-mono text-mono-sm">
+      <div class="flex justify-between">
+        <span class="text-light-on-surface-variant">Transaction ID</span>
+        <span class="text-light-on-surface">{{ order.transaction_id }}</span>
+      </div>
+      <div class="flex justify-between">
+        <span class="text-light-on-surface-variant">Method</span>
+        <span class="text-light-on-surface">
+          {% if order.payment_method == 'test_card' %}Test Card •••• {{ order.card_last4 }}{% elif order.payment_method == 'test_upi' %}Sandbox UPI{% else %}{{ order.payment_method }}{% endif %}
+        </span>
+      </div>
+      <div class="flex justify-between pt-2 border-t border-light-outline-variant font-title text-title-md">
+        <span class="text-light-on-surface">Amount Paid</span>
+        <span class="text-light-primary tabular-nums">${{ order.total|floatformat:2 }}</span>
+      </div>
+    </div>
+    {% endif %}
+
     <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
       <a href="{% url 'store' %}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg transition-colors duration-state-change">
         <span>Back to Storefront</span>

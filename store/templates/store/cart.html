@@ -19,9 +19,14 @@
       <span class="font-headline text-title-md text-light-on-surface">MechForge Secure Checkout</span>
     </div>
 
-    <div class="hidden sm:flex items-center gap-2 font-mono text-mono-sm text-on-success-container bg-success-container px-3 py-1 rounded-full">
-      <span class="material-symbols-outlined text-[14px]" aria-hidden="true">verified</span>
-      <span>100% Build Compatible</span>
+    <div class="flex items-center gap-3">
+      <button type="button" id="theme-toggle-btn" onclick="toggleTheme()" aria-label="Toggle dark mode" title="Toggle dark / light theme" class="inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant bg-light-surface text-light-on-surface hover:border-light-primary hover:text-light-primary transition-colors duration-state-change">
+        <span id="theme-toggle-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">dark_mode</span>
+      </button>
+      <div class="hidden sm:flex items-center gap-2 font-mono text-mono-sm text-on-success-container bg-success-container px-3 py-1 rounded-full">
+        <span class="material-symbols-outlined text-[14px]" aria-hidden="true">verified</span>
+        <span>100% Build Compatible</span>
+      </div>
     </div>
   </div>
 </header>
@@ -69,17 +74,17 @@
         </div>
       </section>
 
-      <!-- Shipping & Payment Form -->
+      <!-- Shipping & Contact Form -->
       <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded p-6 flex flex-col gap-5">
         <h2 class="font-headline text-headline-md text-light-on-surface">Shipping &amp; Payment</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
             <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Full name</span>
-            <input type="text" placeholder="Alex Mercer" class="w-full rounded border border-light-outline-variant bg-light-surface px-3.5 py-2 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+            <input id="customer-name-input" type="text" value="Alex Mercer" placeholder="Alex Mercer" class="w-full rounded border border-light-outline-variant bg-light-surface px-3.5 py-2 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
           </label>
           <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
             <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Email for tracking</span>
-            <input type="email" placeholder="alex.mercer@studio.io" class="w-full rounded border border-light-outline-variant bg-light-surface px-3.5 py-2 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+            <input id="customer-email-input" type="email" value="alex.mercer@studio.io" placeholder="alex.mercer@studio.io" class="w-full rounded border border-light-outline-variant bg-light-surface px-3.5 py-2 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
           </label>
         </div>
 
@@ -137,14 +142,26 @@
         </div>
       </div>
 
+      <button type="button" onclick="openGatewayModal()" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full py-3 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change font-label text-label-lg inline-flex items-center justify-center gap-2">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">lock</span>
+        <span>Pay &amp; Complete order · <span id="pay-btn-total" class="font-mono tabular-nums">${{ cart_total|floatformat:2 }}</span></span>
+      </button>
+
+      {% if stripe_configured %}
       <form action="{% url 'checkout' %}" method="post">
         {% csrf_token %}
         <input type="hidden" name="shipping" id="checkout-shipping-input" value="0">
         <input type="hidden" name="promo_code" id="checkout-promo-input" value="">
-        <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full py-3 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change font-label text-label-lg">
-          Complete order · <span id="pay-btn-total" class="font-mono tabular-nums">${{ cart_total|floatformat:2 }}</span>
+        <button type="submit" class="w-full py-2.5 rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface hover:border-light-primary font-label text-label-md transition-colors duration-state-change">
+          Or pay via Stripe Hosted Checkout
         </button>
       </form>
+      {% endif %}
+
+      <div class="p-3 rounded bg-light-surface-container-low border border-light-outline-variant flex items-center gap-2.5 text-body-sm text-light-on-surface-variant">
+        <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">shield</span>
+        <span>Includes free sandbox payment gateway for testing Cards &amp; UPI with zero real charges.</span>
+      </div>
     </aside>
   </div>
   {% else %}
@@ -161,12 +178,107 @@
   </section>
   {% endif %}
 </main>
+
+<!-- Free Sandbox Payment Gateway Modal -->
+<div id="gateway-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="gateway-title">
+  <div class="w-full max-w-md rounded-lg border border-light-outline-variant bg-light-surface-container-lowest shadow-2xl overflow-hidden">
+    <!-- Gateway Header -->
+    <div class="px-5 py-4 border-b border-light-outline-variant bg-light-surface-container-low flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="w-8 h-8 rounded bg-light-primary text-light-on-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">payments</span>
+        </span>
+        <div>
+          <h2 id="gateway-title" class="font-headline text-title-md text-light-on-surface">MechForge Pay Gateway</h2>
+          <span class="font-mono text-mono-sm text-light-secondary">SANDBOX TEST MODE · FREE</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="gateway-amount" class="font-mono text-title-md text-light-on-surface tabular-nums">${{ cart_total|floatformat:2 }}</span>
+        <button type="button" onclick="closeGatewayModal()" aria-label="Close payment gateway" class="p-1.5 rounded border border-light-outline-variant text-light-on-surface-variant hover:text-light-on-surface hover:border-light-primary">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Payment Method Tabs -->
+    <div class="px-5 pt-4">
+      <div role="tablist" class="grid grid-cols-2 gap-2 p-1 rounded bg-light-surface-container border border-light-outline-variant">
+        <button type="button" role="tab" aria-selected="true" onclick="switchGatewayTab('card', this)" class="gw-tab inline-flex items-center justify-center gap-1.5 py-2 rounded-sm bg-light-surface-container-lowest text-light-primary font-label text-label-md">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">credit_card</span>
+          <span>Test Card</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" onclick="switchGatewayTab('upi', this)" class="gw-tab inline-flex items-center justify-center gap-1.5 py-2 rounded-sm text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">qr_code_2</span>
+          <span>Test UPI / Wallet</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="p-5 space-y-4">
+      <!-- Card Panel -->
+      <div id="gw-panel-card" class="space-y-3.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-label text-label-sm text-light-on-surface-variant">Quick test presets:</span>
+          <button type="button" onclick="fillTestCard('4242 4242 4242 4242', '12/28', '424')" class="px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-mono text-mono-sm">✓ 4242 (Approve)</button>
+          <button type="button" onclick="fillTestCard('4000 0000 0000 0002', '12/28', '999')" class="px-2.5 py-1 rounded-full bg-light-error-container text-light-on-error-container font-mono text-mono-sm">✕ 0002 (Decline)</button>
+        </div>
+
+        <label class="flex flex-col gap-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-md text-light-on-surface">Card number</span>
+            <span id="card-brand-badge" class="font-mono text-mono-sm text-light-primary">VISA TEST</span>
+          </div>
+          <input id="gw-card-number" type="text" maxlength="19" value="4242 4242 4242 4242" oninput="formatCardInput(this)" placeholder="4242 4242 4242 4242" class="w-full rounded border border-light-outline-variant bg-light-surface px-3.5 py-2 font-mono text-mono-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+        </label>
+
+        <div class="grid grid-cols-2 gap-3">
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-label-md text-light-on-surface">Expiry</span>
+            <input id="gw-card-expiry" type="text" maxlength="5" value="12/28" placeholder="MM/YY" class="w-full rounded border border-light-outline-variant bg-light-surface px-3.5 py-2 font-mono text-mono-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+          </label>
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-label-md text-light-on-surface">CVC</span>
+            <input id="gw-card-cvc" type="text" maxlength="4" value="424" placeholder="424" class="w-full rounded border border-light-outline-variant bg-light-surface px-3.5 py-2 font-mono text-mono-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+          </label>
+        </div>
+      </div>
+
+      <!-- UPI Panel -->
+      <div id="gw-panel-upi" class="hidden space-y-3.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-label text-label-sm text-light-on-surface-variant">Quick test presets:</span>
+          <button type="button" onclick="fillTestUpi('alex@okaxis')" class="px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-mono text-mono-sm">✓ alex@okaxis</button>
+          <button type="button" onclick="fillTestUpi('fail@upi')" class="px-2.5 py-1 rounded-full bg-light-error-container text-light-on-error-container font-mono text-mono-sm">✕ fail@upi (Decline)</button>
+        </div>
+
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-light-on-surface">Sandbox UPI ID</span>
+          <input id="gw-upi-id" type="text" value="alex@okaxis" placeholder="yourname@okaxis" class="w-full rounded border border-light-outline-variant bg-light-surface px-3.5 py-2 font-mono text-mono-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+        </label>
+        <p class="font-body text-body-sm text-light-on-surface-variant">Simulated instant UPI verification — no real bank redirect or OTP charge.</p>
+      </div>
+
+      <!-- Gateway Error Alert -->
+      <div id="gw-error" class="hidden p-3 rounded bg-light-error-container text-light-on-error-container font-body text-body-sm flex items-start gap-2">
+        <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">error</span>
+        <span id="gw-error-msg"></span>
+      </div>
+
+      <button type="button" id="gw-submit-btn" onclick="submitGatewayPayment()" class="w-full py-3 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change font-label text-label-lg inline-flex items-center justify-center gap-2">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified_user</span>
+        <span id="gw-submit-label">Authorize Test Payment</span>
+      </button>
+    </div>
+  </div>
+</div>
 {% endblock %}
 
 {% block extra_scripts %}
 <script>
   let shippingCost = 0;
   let promoActive = false;
+  let gatewayMethod = 'card';
 
   function recalc() {
     let subtotal = 0;
@@ -195,6 +307,7 @@
     document.getElementById('summary-discount').textContent = '-$' + discount.toFixed(2);
     document.getElementById('summary-total').textContent = '$' + total.toFixed(2);
     document.getElementById('pay-btn-total').textContent = '$' + total.toFixed(2);
+    document.getElementById('gateway-amount').textContent = '$' + total.toFixed(2);
   }
 
   async function updateRowQty(btn, action) {
@@ -227,7 +340,8 @@
 
   function setShipping(cost, inputEl) {
     shippingCost = cost;
-    document.getElementById('checkout-shipping-input').value = cost;
+    const shipInput = document.getElementById('checkout-shipping-input');
+    if (shipInput) shipInput.value = cost;
     document.querySelectorAll('.shipping-option').forEach(label => {
       label.className = 'shipping-option flex items-center justify-between p-3.5 rounded border border-light-outline-variant bg-light-surface-container-lowest cursor-pointer hover:border-light-primary';
     });
@@ -240,9 +354,104 @@
   function applyPromo() {
     const code = document.getElementById('promo-input').value.trim().toUpperCase();
     promoActive = (code === 'FORGE10');
-    document.getElementById('checkout-promo-input').value = promoActive ? 'FORGE10' : '';
+    const promoInput = document.getElementById('checkout-promo-input');
+    if (promoInput) promoInput.value = promoActive ? 'FORGE10' : '';
     showBuildToast(promoActive ? 'Promo FORGE10 applied (10% off)' : 'Invalid promo code (try FORGE10)');
     recalc();
+  }
+
+  function openGatewayModal() {
+    document.getElementById('gw-error').classList.add('hidden');
+    document.getElementById('gateway-modal').classList.remove('hidden');
+  }
+
+  function closeGatewayModal() {
+    document.getElementById('gateway-modal').classList.add('hidden');
+  }
+
+  function switchGatewayTab(tab, btn) {
+    gatewayMethod = tab;
+    document.querySelectorAll('.gw-tab').forEach(el => {
+      el.setAttribute('aria-selected', 'false');
+      el.className = 'gw-tab inline-flex items-center justify-center gap-1.5 py-2 rounded-sm text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md';
+    });
+    btn.setAttribute('aria-selected', 'true');
+    btn.className = 'gw-tab inline-flex items-center justify-center gap-1.5 py-2 rounded-sm bg-light-surface-container-lowest text-light-primary font-label text-label-md';
+    document.getElementById('gw-panel-card').classList.toggle('hidden', tab !== 'card');
+    document.getElementById('gw-panel-upi').classList.toggle('hidden', tab !== 'upi');
+    document.getElementById('gw-error').classList.add('hidden');
+  }
+
+  function formatCardInput(input) {
+    const digits = input.value.replace(/\D/g, '').slice(0, 16);
+    input.value = digits.replace(/(\d{4})(?=\d)/g, '$1 ');
+    const badge = document.getElementById('card-brand-badge');
+    if (digits.startsWith('4')) badge.textContent = 'VISA TEST';
+    else if (digits.startsWith('5')) badge.textContent = 'MASTERCARD TEST';
+    else badge.textContent = 'SANDBOX CARD';
+  }
+
+  function fillTestCard(num, exp, cvc) {
+    document.getElementById('gw-card-number').value = num;
+    document.getElementById('gw-card-expiry').value = exp;
+    document.getElementById('gw-card-cvc').value = cvc;
+    formatCardInput(document.getElementById('gw-card-number'));
+    document.getElementById('gw-error').classList.add('hidden');
+  }
+
+  function fillTestUpi(id) {
+    document.getElementById('gw-upi-id').value = id;
+    document.getElementById('gw-error').classList.add('hidden');
+  }
+
+  async function submitGatewayPayment() {
+    const errBox = document.getElementById('gw-error');
+    const errMsg = document.getElementById('gw-error-msg');
+    const btn = document.getElementById('gw-submit-btn');
+    const label = document.getElementById('gw-submit-label');
+
+    errBox.classList.add('hidden');
+    btn.disabled = true;
+    label.textContent = 'Authorizing with Sandbox Issuer...';
+
+    const formData = new FormData();
+    formData.append('payment_method', gatewayMethod);
+    formData.append('customer_name', document.getElementById('customer-name-input').value);
+    formData.append('customer_email', document.getElementById('customer-email-input').value);
+    formData.append('shipping', shippingCost);
+    formData.append('promo_code', promoActive ? 'FORGE10' : '');
+    if (gatewayMethod === 'upi') {
+      formData.append('upi_id', document.getElementById('gw-upi-id').value);
+    } else {
+      formData.append('card_number', document.getElementById('gw-card-number').value);
+      formData.append('card_expiry', document.getElementById('gw-card-expiry').value);
+      formData.append('card_cvc', document.getElementById('gw-card-cvc').value);
+    }
+
+    try {
+      const res = await fetch('{% url "gateway_checkout" %}', {
+        method: 'POST',
+        headers: {
+          'X-CSRFToken': getCsrfToken(),
+          'X-Requested-With': 'fetch',
+        },
+        body: formData,
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        errMsg.textContent = data.error || 'Payment authorization failed.';
+        errBox.classList.remove('hidden');
+        btn.disabled = false;
+        label.textContent = 'Authorize Test Payment';
+        return;
+      }
+      window.location.href = data.redirect_url;
+    } catch (err) {
+      errMsg.textContent = 'Network error communicating with gateway.';
+      errBox.classList.remove('hidden');
+      btn.disabled = false;
+      label.textContent = 'Authorize Test Payment';
+    }
   }
 </script>
 {% endblock %}

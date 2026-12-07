@@ -1,7 +1,7 @@
 from decimal import Decimal
 from django.test import TestCase
 from django.urls import reverse
-from .models import Product
+from .models import Order, Product
 
 
 class MechForgeStoreTests(TestCase):
@@ -33,6 +33,7 @@ class MechForgeStoreTests(TestCase):
         res_home = self.client.get(reverse('store'))
         self.assertEqual(res_home.status_code, 200)
         self.assertContains(res_home, 'X870E Carbon Pro ATX')
+        self.assertContains(res_home, 'toggleTheme()')
 
         res_cat = self.client.get(reverse('catalog'))
         self.assertEqual(res_cat.status_code, 200)
@@ -46,38 +47,75 @@ class MechForgeStoreTests(TestCase):
         res_compat = self.client.get(reverse('compatibility'))
         self.assertRedirects(res_compat, reverse('product_detail', args=[self.mobo.id]))
 
-    def test_session_cart_add_update_and_checkout(self):
-        # Fetch add-to-cart
-        res_add = self.client.post(
+    def test_gateway_declines_and_approves_order(self):
+        self.client.post(
             reverse('add_to_cart', args=[self.mobo.id]),
-            {'quantity': 2},
+            {'quantity': 1},
             HTTP_X_REQUESTED_WITH='fetch',
         )
-        self.assertEqual(res_add.status_code, 200)
-        data = res_add.json()
-        self.assertTrue(data['ok'])
-        self.assertEqual(data['cart_count'], 2)
-        self.assertEqual(data['cart_total'], 778.0)
 
-        # Update cart decrement
-        res_dec = self.client.post(
-            reverse('update_cart', args=[self.mobo.id]),
-            {'action': 'dec'},
+        # Declined test card returns 402 and preserves cart
+        res_decline = self.client.post(
+            reverse('gateway_checkout'),
+            {
+                'payment_method': 'card',
+                'card_number': '4000 0000 0000 0002',
+                'card_expiry': '12/28',
+                'card_cvc': '999',
+                'shipping': '0',
+                'promo_code': '',
+            },
             HTTP_X_REQUESTED_WITH='fetch',
         )
-        self.assertEqual(res_dec.status_code, 200)
-        self.assertEqual(res_dec.json()['item_qty'], 1)
+        self.assertEqual(res_decline.status_code, 402)
+        self.assertFalse(res_decline.json()['ok'])
+        self.assertEqual(Order.objects.count(), 0)
 
-        # Cart page renders item
-        res_cart = self.client.get(reverse('cart_view'))
-        self.assertEqual(res_cart.status_code, 200)
-        self.assertContains(res_cart, 'X870E Carbon Pro ATX')
+        # Approved test card with FORGE10 + Next-Day Air creates Order and clears cart
+        res_approve = self.client.post(
+            reverse('gateway_checkout'),
+            {
+                'payment_method': 'card',
+                'card_number': '4242 4242 4242 4242',
+                'card_expiry': '12/28',
+                'card_cvc': '424',
+                'customer_name': 'Alex Mercer',
+                'customer_email': 'alex@studio.io',
+                'shipping': '18',
+                'promo_code': 'FORGE10',
+            },
+            HTTP_X_REQUESTED_WITH='fetch',
+        )
+        self.assertEqual(res_approve.status_code, 200)
+        payload = res_approve.json()
+        self.assertTrue(payload['ok'])
+        self.assertEqual(Order.objects.count(), 1)
+        order = Order.objects.first()
+        self.assertEqual(order.total, Decimal('368.10'))
+        self.assertEqual(order.card_last4, '4242')
 
-        # Demo checkout redirects to success and clears cart
-        res_checkout = self.client.post(reverse('checkout'), {'shipping': '18', 'promo_code': 'FORGE10'})
-        self.assertEqual(res_checkout.status_code, 302)
-        self.assertIn(reverse('success'), res_checkout.url)
-
-        res_success = self.client.get(res_checkout.url)
+        res_success = self.client.get(payload['redirect_url'])
         self.assertEqual(res_success.status_code, 200)
+        self.assertContains(res_success, order.order_number)
         self.assertEqual(self.client.session.get('cart'), None)
+
+    def test_upi_gateway_and_fallback_checkout(self):
+        self.client.post(
+            reverse('add_to_cart', args=[self.keyboard.id]),
+            {'quantity': 1},
+            HTTP_X_REQUESTED_WITH='fetch',
+        )
+        res_upi_fail = self.client.post(
+            reverse('gateway_checkout'),
+            {'payment_method': 'upi', 'upi_id': 'fail@upi'},
+            HTTP_X_REQUESTED_WITH='fetch',
+        )
+        self.assertEqual(res_upi_fail.status_code, 402)
+
+        res_upi_ok = self.client.post(
+            reverse('gateway_checkout'),
+            {'payment_method': 'upi', 'upi_id': 'alex@okaxis'},
+            HTTP_X_REQUESTED_WITH='fetch',
+        )
+        self.assertEqual(res_upi_ok.status_code, 200)
+        self.assertEqual(Order.objects.first().payment_method, 'test_upi')

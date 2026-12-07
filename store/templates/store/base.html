@@ -7,6 +7,16 @@
   <title>{% block title %}MechForge — Custom PC Components &amp; Build-Your-Own Storefront{% endblock %}</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config" src="{% static 'store/js/tailwind-config.js' %}"></script>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('mechforge_theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;family=Rubik:wght@400;500&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'store/css/mechforge.css' %}">
@@ -41,6 +51,10 @@
             <input type="search" name="q" value="{{ initial_q|default:'' }}" placeholder="Search X870E, DDR5, Wi-Fi 7..." aria-label="Search components" class="w-full rounded border border-light-outline-variant bg-light-surface pl-9 pr-3 py-1.5 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
           </form>
           {% endblock %}
+
+          <button type="button" id="theme-toggle-btn" onclick="toggleTheme()" aria-label="Toggle dark mode" title="Toggle dark / light theme" class="inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant bg-light-surface text-light-on-surface hover:border-light-primary hover:text-light-primary transition-colors duration-state-change">
+            <span id="theme-toggle-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">dark_mode</span>
+          </button>
 
           <a href="{% url 'cart_view' %}" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center gap-2 px-4 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">shopping_bag</span>
@@ -80,6 +94,24 @@
   </div>
 
   <script>
+    function syncThemeIcon() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const icon = document.getElementById('theme-toggle-icon');
+      const label = document.getElementById('theme-toggle-label');
+      if (icon) icon.textContent = isDark ? 'light_mode' : 'dark_mode';
+      if (label) label.textContent = isDark ? 'Light' : 'Dark';
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      try {
+        localStorage.setItem('mechforge_theme', isDark ? 'dark' : 'light');
+      } catch (e) {}
+      syncThemeIcon();
+    }
+
+    document.addEventListener('DOMContentLoaded', syncThemeIcon);
+
     function getCsrfToken() {
       const input = document.querySelector('#csrf-holder input[name="csrfmiddlewaretoken"]');
       if (input && input.value) return input.value;
